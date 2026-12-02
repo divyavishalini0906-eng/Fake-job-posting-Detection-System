@@ -87,6 +87,9 @@ type ScanResult = {
   final_score: number;
   label: string;
   red_flags: string[];
+  evidence?: { flag: string; match: string }[];
+  top_risky_words?: { word: string; weight: number }[];
+  top_safe_words?: { word: string; weight: number }[];
 };
 
 const API_URL = (import.meta.env.VITE_API_URL ?? "http://127.0.0.1:5000") + "/predict";
@@ -188,6 +191,39 @@ function SignalWheel({ riskScore }: { riskScore: number }) {
   );
 }
 
+function WhyScore({ result }: { result: ScanResult }) {
+  const risky = result.top_risky_words ?? [];
+  const safe = result.top_safe_words ?? [];
+  const evidence = result.evidence ?? [];
+  if (!risky.length && !safe.length && !evidence.length) return null;
+  const max = Math.max(0.0001, ...risky.map((w) => w.weight), ...safe.map((w) => w.weight));
+  const chip = (w: { word: string; weight: number }, tone: "bad" | "good") => (
+    <span className={`why-chip ${tone}`} key={`${tone}-${w.word}`} title={`influence ${w.weight}`}>
+      {w.word}
+      <i style={{ width: `${Math.max(12, (w.weight / max) * 100)}%` }} />
+    </span>
+  );
+  return (
+    <div className="why-block">
+      <div className="evidence-heading"><span className="micro-label">WHY THIS SCORE?</span><span>explainable AI</span></div>
+      {evidence.length > 0 && (
+        <div className="why-group">
+          <small>Exact wording that triggered a flag</small>
+          {evidence.map((e) => (
+            <div className="why-quote" key={e.flag}><strong>{e.flag}</strong><span>“{e.match}”</span></div>
+          ))}
+        </div>
+      )}
+      {risky.length > 0 && (
+        <div className="why-group"><small>Words that pushed the ML score toward fake</small><div className="why-chips">{risky.map((w) => chip(w, "bad"))}</div></div>
+      )}
+      {safe.length > 0 && (
+        <div className="why-group"><small>Words that pushed it toward genuine</small><div className="why-chips">{safe.map((w) => chip(w, "good"))}</div></div>
+      )}
+    </div>
+  );
+}
+
 export default function Home() {
   const [fileName, setFileName] = useState("");
   const [pastedText, setPastedText] = useState("");
@@ -250,6 +286,9 @@ export default function Home() {
         final_score: Number(data.final_score),
         label: String(data.label),
         red_flags: Array.isArray(data.red_flags) ? data.red_flags : [],
+        evidence: Array.isArray(data.evidence) ? data.evidence : [],
+        top_risky_words: Array.isArray(data.top_risky_words) ? data.top_risky_words : [],
+        top_safe_words: Array.isArray(data.top_safe_words) ? data.top_safe_words : [],
       });
       setAnalysisRun(true);
       toast.success("Analysis complete", {
@@ -420,7 +459,7 @@ export default function Home() {
           <div className={`result-console glass-panel ${analysisRun ? "result-ready" : ""}`}>
             {analysisRun && result ? <>
               <div className="result-top"><div><span className="micro-label">MODEL RESULT</span><h3>{postingLabel}</h3><p>Analysis complete · {result.red_flags.length} red flag{result.red_flags.length === 1 ? "" : "s"} found</p></div><div className="result-score"><span>RISK SCORE</span><strong>{Math.round(result.final_score)}<small>/100</small></strong><em><CircleAlert size={13} /> {result.label}</em></div></div>
-              <div className="analysis-visual-layout"><RiskGauge result={result} /><div className="evidence-column"><div className="evidence-heading"><span className="micro-label">RED FLAGS</span><span>{result.red_flags.length} found</span></div>{result.red_flags.length === 0 ? <div className="evidence-line"><span className="evidence-marker warning"><CheckCircle2 size={14} /></span><div><strong>No red flags found</strong></div></div> : result.red_flags.map((flag) => <div className="evidence-line" key={flag}><span className="evidence-marker danger"><TriangleAlert size={14} /></span><div><strong>{flag}</strong></div></div>)}<div className="model-note"><Sparkles size={16} /><div><strong>Model note</strong><p>Final score combines the ML probability (70%) with red-flag signals (30%). Label: {result.label}.</p></div></div></div></div>
+              <div className="analysis-visual-layout"><RiskGauge result={result} /><div className="evidence-column"><div className="evidence-heading"><span className="micro-label">RED FLAGS</span><span>{result.red_flags.length} found</span></div>{result.red_flags.length === 0 ? <div className="evidence-line"><span className="evidence-marker warning"><CheckCircle2 size={14} /></span><div><strong>No red flags found</strong></div></div> : result.red_flags.map((flag) => <div className="evidence-line" key={flag}><span className="evidence-marker danger"><TriangleAlert size={14} /></span><div><strong>{flag}</strong></div></div>)}<WhyScore result={result} /><div className="model-note"><Sparkles size={16} /><div><strong>Model note</strong><p>Final score combines the ML probability (70%) with red-flag signals (30%). Label: {result.label}.</p></div></div></div></div>
             </> : <div className="analysis-empty-state"><span className="empty-signal-mark"><ScanSearch size={23} /></span><span className="micro-label">WAITING FOR A POSTING</span><h3>Your signal map will appear here.</h3><p>Choose a file or paste the job description above, then run the analysis to reveal the segmented risk breakdown.</p><button className="button button-ghost" onClick={() => scrollTo("upload")}>Add a job posting <ArrowRight size={15} /></button></div>}
           </div>
         </section>

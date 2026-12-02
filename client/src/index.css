@@ -985,3 +985,25 @@ body { background: #f4eee7; color: #2d2630; }
 @keyframes ringSpin {
   to { transform: rotate(360deg); }
 }
+
+.why-block { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba(0,0,0,0.08); display: grid; gap: 14px; }
+.why-group { display: grid; gap: 8px; }
+.why-group > small { font-size: 0.8rem; opacity: 0.65; }
+.why-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.why-chip {
+  position: relative;
+  padding: 6px 12px 10px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  overflow: hidden;
+}
+.why-chip i { position: absolute; left: 0; bottom: 0; height: 4px; border-radius: 0 4px 4px 0; }
+.why-chip.bad  { background: rgba(229, 83, 75, 0.12); color: #b4342d; }
+.why-chip.bad i  { background: #e5534b; }
+.why-chip.good { background: rgba(63, 155, 92, 0.12); color: #2c7a47; }
+.why-chip.good i { background: #3f9b5c; }
+
+.why-quote { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 10px; background: rgba(0,0,0,0.04); font-size: 0.88rem; }
+.why-quote span { font-style: italic; opacity: 0.8; text-align: right; }
