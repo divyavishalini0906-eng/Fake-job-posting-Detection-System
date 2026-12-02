@@ -292,7 +292,6 @@ export default function Home() {
             <button onClick={() => scrollTo("about")}>About the system</button>
           </nav>
           <div className="nav-actions">
-            <button className="nav-login" onClick={() => toast.info("Demo workspace", { description: "Sign-in will connect when the product backend is enabled." })}>Sign in</button>
             <button className="button button-small button-primary" onClick={() => scrollTo("upload")}>Scan a job <ArrowRight size={15} /></button>
             <button className="mobile-menu-button" onClick={() => setMobileMenuOpen((value) => !value)} aria-label="Toggle menu" aria-expanded={mobileMenuOpen}>
               {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
